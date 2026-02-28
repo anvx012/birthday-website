@@ -1,0 +1,133 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-4">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Piyu</title>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: radial-gradient(circle at center, #140014, #000);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    font-family: Georgia, serif;
+  }
+
+  #heart {
+    position: relative;
+    width: 400px;
+    height: 400px;
+  }
+
+  .letter {
+    position: absolute;
+    color: #ff80bf;
+    font-size: 10px;
+    text-shadow: 0 0 8px #fff, 0 0 13px #ff4da6;
+    transform-origin: center center;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* CENTER TEXT */
+  .center-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    text-shadow: 0 0 10px #b9628d,
+                 0 0 20px #ff80bf,
+                 0 0 30px #7c5369;
+    animation: pulse 2s infinite ease-in-out;
+  }
+
+  .center-text span {
+    font-size: 18px;
+    display: block;
+    margin-top: 8px;
+  }
+
+  @keyframes pulse {
+    0% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.08); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+  }
+
+</style>
+</head>
+
+<body>
+<div id="heart">
+  <div class="center-text">
+    Happy Birthday Piyu Bby 💋
+    <span></span>
+  </div>
+</div>
+
+<script>
+  const container = document.getElementById('heart');
+  const W = 400, H = 400;
+  const cx = W / 2, cy = H / 2 + 20;
+  const text = "Iloveyou ";
+
+  function hx(a) { return 16 * Math.pow(Math.sin(a), 3); }
+  function hy(a) { return -(13*Math.cos(a) - 5*Math.cos(2*a) - 2*Math.cos(3*a) - Math.cos(4*a)); }
+
+  const lanes = 7;
+  const charsPerLane = 80;
+  const baseScale = 10;
+  const letters = [];
+
+  for (let lane = 0; lane < lanes; lane++) {
+    const sc = baseScale * (0.8 + lane * 0.13);
+    for (let i = 0; i < charsPerLane; i++) {
+      const charIndex = (i + lane * 4) % text.length;
+      const span = document.createElement('span');
+      span.className = 'letter';
+      span.textContent = text[charIndex];
+      container.appendChild(span);
+      letters.push({ el: span, lane, i, sc });
+    }
+  }
+
+  let t = 0;
+
+  function animate() {
+    for (let idx = 0; idx < letters.length; idx++) {
+      const { el, lane, i, sc } = letters[idx];
+      const phaseOffset = lane * 0.3;
+      const angle = (i / charsPerLane) * Math.PI * 2 + t + phaseOffset;
+
+      const x = cx + hx(angle) * sc;
+      const y = cy + hy(angle) * sc;
+
+      const da = 0.01;
+      const x2 = cx + hx(angle + da) * sc;
+      const y2 = cy + hy(angle + da) * sc;
+      const rot = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI;
+
+      const alpha = 0.5 + 0.5 * Math.abs(Math.sin(i * 0.2 + t * 4 + lane));
+
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
+      el.style.opacity = alpha;
+    }
+
+    t += 0.004;
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+</script>
+</body>
+</html>
